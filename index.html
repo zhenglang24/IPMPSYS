@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人系统平台 · 云端版</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-bg:#f6f8fc;--c-card:#fff;--c-text:#1e293b;--c-text2:#64748b;--c-text3:#94a3b8;
+  --c-purple:#7c3aed;--c-purple-l:#a855f7;--c-purple-d:#6d28d9;--c-purple-bg:#f5f3ff;
+  --c-green:#10b981;--c-green-bg:#ecfdf5;--c-red:#ef4444;--c-red-bg:#fef2f2;
+  --c-amber:#f59e0b;--c-amber-bg:#fffbeb;--c-blue:#3b82f6;--c-blue-bg:#eff6ff;
+  --c-border:#e2e8f0;--c-border-l:#f1f5f9;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 12px rgba(0,0,0,.1);
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;--sidebar-w:240px;--mobile-nav-h:64px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+body{font-family:var(--font);background:var(--c-bg);color:var(--c-text);line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;}
+button{cursor:pointer;font-family:inherit;border:none;outline:none;}
+input,select,textarea{font-family:inherit;font-size:16px;outline:none;border:1px solid var(--c-border);border-radius:var(--radius-xs);padding:8px 12px;width:100%;transition:border-color .15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--c-purple);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+.hidden{display:none!important}
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7c3aed 0%,#5b21b6 100%);padding:20px}
+.auth-card{background:#fff;border-radius:20px;padding:36px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-logo h1{font-size:24px;color:var(--c-purple);margin-bottom:6px}
+.auth-logo p{font-size:13px;color:var(--c-text2)}
+.auth-tabs{display:flex;gap:6px;margin-bottom:24px;background:var(--c-bg);padding:4px;border-radius:8px}
+.auth-tab{flex:1;padding:8px;border-radius:6px;background:transparent;color:var(--c-text2);font-size:14px;font-weight:600;transition:all .15s}
+.auth-tab.active{background:#fff;color:var(--c-purple);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.auth-form-group{margin-bottom:14px}
+.auth-form-group label{display:block;font-size:13px;font-weight:600;color:var(--c-text2);margin-bottom:4px}
+.auth-form-group input{height:44px}
+.auth-btn-primary{width:100%;height:44px;background:var(--c-purple);color:#fff;border-radius:8px;font-size:15px;font-weight:600;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.auth-btn-primary:hover{background:var(--c-purple-d)}
+.auth-btn-primary:disabled{background:var(--c-text3);cursor:not-allowed}
+.auth-error{background:var(--c-red-bg);color:var(--c-red);padding:10px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none}
+.auth-error.show{display:block}
+.auth-hint{text-align:center;font-size:12px;color:var(--c-text3);margin-top:16px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg, #7c3aed 0%, #6d28d9 50%, #5b21b6 100%);color:#fff;position:fixed;top:0;left:0;bottom:0;z-index:100;display:flex;flex-direction:column;padding:24px 0;overflow-y:auto;}
+.sidebar-logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:16px}
+.sidebar-logo h1{font-size:22px;font-weight:700;letter-spacing:.5px}
+.sidebar-logo p{font-size:12px;opacity:.65;margin-top:4px}
+.sidebar-user{padding:12px 16px;background:rgba(255,255,255,.08);border-radius:8px;margin:0 12px 16px;font-size:13px}
+.sidebar-user .user-email{font-weight:600;margin-bottom:4px;font-size:13px;word-break:break-all}
+.sidebar-user button{background:rgba(255,255,255,.15);color:#fff;font-size:11px;padding:4px 10px;border-radius:4px;width:100%;transition:background .15s}
+.sidebar-user button:hover{background:rgba(255,255,255,.25)}
+.sidebar-nav{flex:1;padding:0 12px}
+.sidebar-nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);color:rgba(255,255,255,.7);font-size:15px;transition:all .15s;margin-bottom:2px;width:100%;text-align:left;background:none;}
+.sidebar-nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.sidebar-nav-item.active{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+.sidebar-nav-item svg{width:20px;height:20px;flex-shrink:0}
+.sidebar-bottom{padding:12px 20px;border-top:1px solid rgba(255,255,255,.15);margin-top:auto}
+.sidebar-bottom .btn{background:rgba(255,255,255,.15);color:#fff;font-size:13px;padding:8px 12px;border-radius:var(--radius-xs);width:100%;text-align:center;margin-bottom:6px;transition:background .15s}
+.sidebar-bottom .btn:hover{background:rgba(255,255,255,.25)}
+.main{flex:1;margin-left:var(--sidebar-w);padding:24px;max-width:calc(100vw - var(--sidebar-w));overflow-x:hidden}
+.mobile-topbar{display:none;background:var(--c-card);border-bottom:1px solid var(--c-border);padding:12px 16px;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between}
+.mobile-topbar h2{font-size:18px;font-weight:700}
+.mobile-topbar .icon-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-xs);background:none;color:var(--c-text)}
+.tablet-nav{display:none;gap:6px;padding:0 0 16px;flex-wrap:wrap}
+.tablet-nav button{padding:8px 16px;border-radius:20px;font-size:14px;background:var(--c-card);color:var(--c-text2);border:1px solid var(--c-border);transition:all .15s}
+.tablet-nav button.active{background:var(--c-purple);color:#fff;border-color:var(--c-purple)}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--c-card);border-top:1px solid var(--c-border);z-index:100;padding:6px 8px;padding-bottom:calc(6px + var(--safe-bottom));justify-content:space-around}
+.mobile-nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-width:56px;background:none;color:var(--c-text3);font-size:10px;transition:color .15s;border-radius:var(--radius-xs);min-height:48px}
+.mobile-nav-btn svg{width:22px;height:22px}
+.mobile-nav-btn.active{color:var(--c-purple);font-weight:600}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.tab-title{font-size:22px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.tab-title svg{width:24px;height:24px;color:var(--c-purple)}
+.card{background:var(--c-card);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-title{font-size:16px;font-weight:600}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.btn{padding:8px 16px;border-radius:var(--radius-xs);font-size:14px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--c-purple);color:#fff}.btn-primary:hover{background:var(--c-purple-d)}
+.btn-success{background:var(--c-green);color:#fff}.btn-success:hover{background:#059669}
+.btn-danger{background:var(--c-red);color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-amber{background:var(--c-amber);color:#fff}.btn-amber:hover{background:#d97706}
+.btn-outline{background:transparent;border:1px solid var(--c-border);color:var(--c-text)}.btn-outline:hover{background:var(--c-bg)}
+.btn-sm{padding:5px 10px;font-size:12px}.btn-sm svg{width:14px;height:14px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:4px}.btn-xs svg{width:12px;height:12px}
+.goal-card{position:relative;overflow:hidden}
+.goal-card .goal-name{font-size:17px;font-weight:600;margin-bottom:6px}
+.goal-card .goal-meta{font-size:13px;color:var(--c-text2);display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.goal-card .goal-meta span{display:flex;align-items:center;gap:4px}
+.goal-card .goal-meta svg{width:14px;height:14px}
+.goal-card .progress-bar{height:6px;background:var(--c-border-l);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.goal-card .progress-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.goal-card .goal-actions{display:flex;gap:8px;flex-wrap:wrap}
+.goal-card .goal-preplan{font-size:12px;color:var(--c-text2);background:var(--c-purple-bg);padding:6px 10px;border-radius:var(--radius-xs);margin-top:8px;line-height:1.5}
+.goal-card .rest-tag,.goal-card .overdue-tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:4px;font-weight:600;margin-left:4px}
+.goal-card .rest-tag{background:var(--c-amber-bg);color:#92400e}
+.goal-card .overdue-tag{background:var(--c-red-bg);color:#b91c1c}
+.priority-tag{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
+.priority-P0{background:var(--c-red-bg);color:var(--c-red)}
+.priority-P1{background:var(--c-amber-bg);color:#92400e}
+.priority-P2{background:var(--c-blue-bg);color:var(--c-blue)}
+.task-item{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--c-border-l);transition:background .1s}
+.task-item:last-child{border-bottom:none}
+.task-item:hover{background:var(--c-bg)}
+.task-item.done .task-title{text-decoration:line-through;color:var(--c-text3)}
+.task-title{flex:1;font-size:14px}
+.today-handle{margin-bottom:24px}
+.today-handle .alert-card{border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.alert-red{background:var(--c-red-bg);border:1px solid #fecaca}
+.alert-amber{background:var(--c-amber-bg);border:1px solid #fde68a}
+.alert-info{background:var(--c-blue-bg);border:1px solid #bfdbfe}
+.alert-text{font-size:14px;flex:1;min-width:200px}
+.alert-text strong{font-weight:700}
+.alert-actions{display:flex;gap:6px;flex-wrap:wrap}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--c-card);border-radius:var(--radius);padding:24px;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{font-size:18px;margin-bottom:16px}
+.modal .form-group{margin-bottom:14px}
+.modal .form-group label{display:block;font-size:13px;font-weight:600;color:var(--c-text2);margin-bottom:4px}
+.modal .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+#confetti-canvas{position:fixed;inset:0;z-index:300;pointer-events:none}
+.expense-table{width:100%;border-collapse:collapse;font-size:14px}
+.expense-table th,.expense-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--c-border-l)}
+.expense-table th{font-weight:600;color:var(--c-text2);font-size:12px;text-transform:uppercase}
+.expense-amount-out{color:var(--c-red);font-weight:600}
+.expense-cat-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--c-bg)}
+.stat-row{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.stat-box{background:var(--c-card);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);flex:1;min-width:150px}
+.stat-box .stat-value{font-size:28px;font-weight:700}
+.stat-box .stat-label{font-size:12px;color:var(--c-text2);margin-top:2px}
+.pie-chart-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.pie-legend{display:flex;flex-direction:column;gap:6px}
+.pie-legend-item{display:flex;align-items:center;gap:6px;font-size:13px}
+.pie-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:400;background:#1e293b;color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;box-shadow:0 8px 32px rgba(0,0,0,.2);animation:toastIn .3s ease,toastOut .3s ease 2s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:500;display:flex;align-items:center;justify-content:center}
+.spinner{width:32px;height:32px;border:3px solid var(--c-border);border-top-color:var(--c-purple);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1023px){
+  .sidebar{display:none}
+  .main{margin-left:0;max-width:100%;padding:16px}
+  .mobile-topbar{display:flex}
+  .tablet-nav{display:flex}
+  .card-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+}
+@media(max-width:767px){
+  .main{padding:12px;padding-bottom:calc(80px + var(--safe-bottom))}
+  .mobile-topbar{display:flex}
+  .tablet-nav{display:none}
+  .mobile-nav{display:flex}
+  .tab-title{font-size:18px}
+  .card{padding:14px 16px}
+  .card-grid{grid-template-columns:1fr}
+  .modal{max-width:100%;border-radius:var(--radius) var(--radius) 0 0;margin-top:auto;max-height:90vh}
+  .modal-overlay{align-items:flex-end}
+  .stat-row{flex-direction:column}
+  .expense-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .expense-table{min-width:500px}
+  .pie-chart-wrap{flex-direction:column;align-items:flex-start}
+  .goal-card .goal-actions{flex-direction:column}
+  .goal-card .goal-actions .btn{width:100%}
+}
+.achieved{animation:achieve-pulse 1.5s ease 3}
+@keyframes achieve-pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{box-shadow:0 0 0 16px rgba(16,185,129,0)}}
+.empty-state{text-align:center;padding:40px 20px;color:var(--c-text3)}
+.empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.5}
+.empty-state p{font-size:14px}
+.fab{display:none;position:fixed;bottom:calc(80px + var(--safe-bottom));right:16px;width:52px;height:52px;border-radius:50%;background:var(--c-purple);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.4);z-index:90;align-items:center;justify-content:center;font-size:24px;transition:transform .2s}
+.fab:active{transform:scale(.9)}
+@media(max-width:767px){.fab{display:flex}}
+.text-sm{font-size:12px}.text-muted{color:var(--c-text2)}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%2364748b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+.interest-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--c-border);margin-bottom:8px}
+.interest-type{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
+.type-movie{background:#fce7f3;color:#be185d}
+.type-book{background:#e0e7ff;color:#3730a3}
+.type-game{background:#d1fae5;color:#065f46}
+.interest-status{font-size:11px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.status-want{background:var(--c-border-l);color:var(--c-text2)}
+.status-doing{background:var(--c-blue-bg);color:var(--c-blue)}
+.status-done{background:var(--c-green-bg);color:var(--c-green)}
+.stars{color:var(--c-amber);font-size:14px;letter-spacing:1px}
+.mobile-user-bar{display:none;padding:10px 16px;background:var(--c-purple-bg);border-bottom:1px solid var(--c-border);font-size:12px;color:var(--c-text2);align-items:center;justify-content:space-between}
+.mobile-user-bar button{background:transparent;color:var(--c-purple);font-size:12px;padding:4px 8px;border-radius:4px}
+@media(max-width:1023px){.mobile-user-bar{display:flex}}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay hidden" id="loading"><div class="spinner"></div></div>
+<canvas id="confetti-canvas" class="hidden"></canvas>
+
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>个人系统平台</h1>
+      <p>云端版 · 数据同步 · 多端共享</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-mode="login">登录</button>
+      <button class="auth-tab" data-mode="register">注册</button>
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="auth-form-group">
+      <label>邮箱</label>
+      <input type="email" id="auth-email" placeholder="your@email.com" autocomplete="email">
+    </div>
+    <div class="auth-form-group">
+      <label>密码</label>
+      <input type="password" id="auth-password" placeholder="至少 6 位" autocomplete="current-password">
+    </div>
+    <button class="auth-btn-primary" id="auth-submit" onclick="handleAuth()">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      <span id="auth-btn-text">登录</span>
+    </button>
+    <p class="auth-hint">密码至少 6 位 · 数据加密传输 · 仅你能查看自己的数据</p>
+  </div>
+</div>
+
+<div id="app-screen" class="hidden">
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>个人系统平台</h1>
+    <p>SYS · 嚣张</p>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-email" id="user-email">--</div>
+    <button onclick="handleLogout()">退出登录</button>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="sidebar-nav-item active" data-tab="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      总览仪表盘
+    </button>
+    <button class="sidebar-nav-item" data-tab="study">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      学习
+    </button>
+    <button class="sidebar-nav-item" data-tab="work">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      工作
+    </button>
+    <button class="sidebar-nav-item" data-tab="life">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      生活
+    </button>
+    <button class="sidebar-nav-item" data-tab="play">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      娱乐
+    </button>
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="btn" onclick="exportAll()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      导出备份
+    </button>
+  </div>
+</aside>
+
+<main class="main">
+<div class="mobile-topbar">
+  <h2 id="topbar-title">总览仪表盘</h2>
+  <button class="icon-btn" onclick="handleLogout()" title="退出">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  </button>
+</div>
+<div class="mobile-user-bar">
+  <span>登录身份：<strong id="mobile-user-email">--</strong></span>
+  <span style="font-size:11px;color:var(--c-text3)">云端同步中</span>
+</div>
+<div class="tablet-nav">
+  <button class="active" data-tab="dashboard">总览</button>
+  <button data-tab="study">学习</button>
+  <button data-tab="work">工作</button>
+  <button data-tab="life">生活</button>
+  <button data-tab="play">娱乐</button>
+</div>
+
+<section id="tab-dashboard" class="tab-panel active">
+  <div class="today-handle" id="today-handle"></div>
+  <div class="stat-row" id="dashboard-stats"></div>
+  <div class="flex-between mb-16">
+    <h3 style="font-size:18px">全部目标</h3>
+    <button class="btn btn-primary" onclick="openGoalModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      新建目标
+    </button>
+  </div>
+  <div class="card-grid" id="all-goals-grid"></div>
+  <div class="empty-state hidden" id="goals-empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+    <p>还没有目标，点击上方按钮创建第一个吧</p>
+  </div>
+</section>
+
+<section id="tab-study" class="tab-panel">
+  <div class="tab-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--c-purple)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    学习
+  </div>
+  <div class="flex-between mb-16">
+    <h3 style="font-size:16px">学习目标</h3>
+    <button class="btn btn-primary btn-sm" onclick="openGoalModal('study')">+ 新建学习目标</button>
+  </div>
+  <div class="card-grid" id="study-goals-grid"></div>
+  <div class="empty-state hidden" id="study-empty"><p>还没有学习目标，添加一个开始吧</p></div>
+</section>
+
+<section id="tab-work" class="tab-panel">
+  <div class="tab-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--c-purple)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    工作
+  </div>
+  <div class="card mb-16">
+    <div class="flex-between mb-8">
+      <h3 class="card-title">任务管理</h3>
+      <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ 新建任务</button>
+    </div>
+    <div id="task-list"></div>
+    <div class="empty-state hidden" id="task-empty"><p>暂无任务</p></div>
+  </div>
+  <div class="card">
+    <div class="flex-between mb-8">
+      <h3 class="card-title">工作记录</h3>
+      <button class="btn btn-primary btn-sm" onclick="openWorkRecordModal()">+ 记录工作</button>
+    </div>
+    <div id="work-record-list"></div>
+    <div class="empty-state hidden" id="work-empty"><p>暂无工作记录</p></div>
+  </div>
+</section>
+
+<section id="tab-life" class="tab-panel">
+  <div class="tab-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--c-purple)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    生活
+  </div>
+  <div class="card mb-16">
+    <div class="flex-between mb-8">
+      <h3 class="card-title">开销记录</h3>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-outline" onclick="exportExpensesCSV()">导出 CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openExpenseModal()">+ 记一笔</button>
+      </div>
+    </div>
+    <div class="pie-chart-wrap mb-8" id="expense-chart"></div>
+    <div class="expense-table-wrap">
+      <table class="expense-table" id="expense-table">
+        <thead><tr><th>日期</th><th>金额</th><th>分类</th><th>备注</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty-state hidden" id="expense-empty"><p>暂无开销记录</p></div>
+  </div>
+  <div class="flex-between mb-8">
+    <h3 class="card-title">生活习惯目标</h3>
+    <button class="btn btn-primary btn-sm" onclick="openGoalModal('life')">+ 新建习惯目标</button>
+  </div>
+  <div class="card-grid" id="life-goals-grid"></div>
+</section>
+
+<section id="tab-play" class="tab-panel">
+  <div class="tab-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--c-purple)" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    娱乐
+  </div>
+  <div class="card mb-16">
+    <div class="flex-between mb-8">
+      <h3 class="card-title">兴趣清单</h3>
+      <button class="btn btn-primary btn-sm" onclick="openInterestModal()">+ 添加</button>
+    </div>
+    <div id="interest-list"></div>
+    <div class="empty-state hidden" id="interest-empty"><p>还没有添加兴趣项目</p></div>
+  </div>
+  <div class="card">
+    <div class="flex-between mb-8">
+      <h3 class="card-title">休闲日志</h3>
+      <button class="btn btn-primary btn-sm" onclick="openLeisureModal()">+ 记录</button>
+    </div>
+    <div id="leisure-list"></div>
+    <div class="empty-state hidden" id="leisure-empty"><p>还没有休闲记录</p></div>
+  </div>
+</section>
+</main>
+
+<nav class="mobile-nav">
+  <button class="mobile-nav-btn active" data-tab="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    总览
+  </button>
+  <button class="mobile-nav-btn" data-tab="study">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    学习
+  </button>
+  <button class="mobile-nav-btn" data-tab="work">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    工作
+  </button>
+  <button class="mobile-nav-btn" data-tab="life">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    生活
+  </button>
+  <button class="mobile-nav-btn" data-tab="play">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    娱乐
+  </button>
+</nav>
+</div>
+
+<div class="modal-overlay hidden" id="goal-modal">
+  <div class="modal">
+    <h3 id="goal-modal-title">新建目标</h3>
+    <div class="form-group"><label>目标名称 *</label><input id="goal-name" placeholder="如：刷算法题 300 道"></div>
+    <div class="form-row">
+      <div class="form-group"><label>单位 *</label><input id="goal-unit" placeholder="如：道、本、次"></div>
+      <div class="form-group"><label>目标总量 *</label><input type="number" id="goal-total" placeholder="300" min="1"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>截止日期 *</label><input type="date" id="goal-deadline"></div>
+      <div class="form-group"><label>分类 *</label><select id="goal-category"><option value="study">学习</option><option value="work">工作</option><option value="life">生活</option><option value="play">娱乐</option></select></div>
+    </div>
+    <div class="form-group"><label>配色</label><input type="color" id="goal-color" value="#7c3aed" style="height:36px;padding:2px;width:60px"></div>
+    <div class="form-group"><label>最容易拦住我的障碍（选填）</label><input id="goal-obstacle" placeholder="如：加班太累不想动"></div>
+    <div class="form-group"><label>应对策略（选填）</label><input id="goal-solution" placeholder="如：先做 1 道简单的启动"></div>
+    <input type="hidden" id="goal-edit-id">
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeGoalModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveGoal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="checkin-modal">
+  <div class="modal">
+    <h3>打卡 - <span id="checkin-goal-name"></span></h3>
+    <div class="form-row">
+      <div class="form-group"><label>完成数量</label><input type="number" id="checkin-amount" min="1" step="1"></div>
+      <div class="form-group"><label>用时（分钟，选填）</label><input type="number" id="checkin-minutes" min="1" placeholder="选填"></div>
+    </div>
+    <div class="form-group"><label>日期</label><input type="date" id="checkin-date"></div>
+    <div class="form-group"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="checkin-supplement" style="width:auto"> 补记（带「补」标）</label></div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeCheckinModal()">取消</button>
+      <button class="btn btn-primary" onclick="doCheckin()">确认打卡</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="task-modal">
+  <div class="modal">
+    <h3 id="task-modal-title">新建任务</h3>
+    <div class="form-group"><label>任务名称 *</label><input id="task-title" placeholder="如：完成 Q3 报告"></div>
+    <div class="form-group"><label>优先级</label><select id="task-priority"><option value="P1">P1 - 重要</option><option value="P0">P0 - 紧急重要</option><option value="P2">P2 - 一般</option></select></div>
+    <input type="hidden" id="task-edit-id">
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeTaskModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveTask()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="work-record-modal">
+  <div class="modal">
+    <h3>记录工作</h3>
+    <div class="form-group"><label>日期 *</label><input type="date" id="wr-date"></div>
+    <div class="form-group"><label>工作内容 *</label><textarea id="wr-content" rows="3" placeholder="今天做了什么..."></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>耗时（小时）</label><input type="number" id="wr-hours" min="0" step="0.5" placeholder="选填"></div>
+      <div class="form-group"><label>产出/成果</label><input id="wr-output" placeholder="选填"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeWorkRecordModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveWorkRecord()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="expense-modal">
+  <div class="modal">
+    <h3>记一笔开销</h3>
+    <div class="form-group"><label>日期 *</label><input type="date" id="exp-date"></div>
+    <div class="form-row">
+      <div class="form-group"><label>金额 ¥ *</label><input type="number" id="exp-amount" min="0.01" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>分类 *</label><select id="exp-category"><option>餐饮</option><option>交通</option><option>购物</option><option>娱乐</option><option>学习</option><option>其他</option></select></div>
+    </div>
+    <div class="form-group"><label>备注</label><input id="exp-note" placeholder="选填"></div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeExpenseModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveExpense()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="interest-modal">
+  <div class="modal">
+    <h3>添加兴趣项目</h3>
+    <div class="form-group"><label>名称 *</label><input id="int-title" placeholder="如：三体"></div>
+    <div class="form-row">
+      <div class="form-group"><label>类型</label><select id="int-type"><option value="book">书</option><option value="movie">电影</option><option value="game">游戏</option></select></div>
+      <div class="form-group"><label>状态</label><select id="int-status"><option value="want">想看</option><option value="doing">在看</option><option value="done">看完</option></select></div>
+    </div>
+    <div class="form-group"><label>评分（看完可评）</label><select id="int-rating"><option value="0">未评分</option><option value="1">1星</option><option value="2">2星</option><option value="3">3星</option><option value="4">4星</option><option value="5">5星</option></select></div>
+    <div class="form-group"><label>备注</label><input id="int-note" placeholder="选填"></div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeInterestModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveInterest()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="leisure-modal">
+  <div class="modal">
+    <h3>记录休闲活动</h3>
+    <div class="form-group"><label>日期 *</label><input type="date" id="lei-date"></div>
+    <div class="form-group"><label>内容 *</label><input id="lei-content" placeholder="如：看了 1 小时抖音"></div>
+    <div class="form-group"><label>真实感受</label><input id="lei-feeling" placeholder="如：刷完更累了"></div>
+    <div class="form-group"><label>恢复评分（1-5）</label><input type="number" id="lei-score" min="1" max="5" value="3"></div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeLeisureModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveLeisure()">保存</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab hidden" id="fab" onclick="openGoalModal()" title="新建目标">
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<script>
+const SUPABASE_URL='https://gmxlymsqdbuvsfgqlrjm.supabase.co';
+const SUPABASE_KEY='sb_publishable_a-gg1pc8bNc--ETKz8syfQ_rLTS4mN5';
+let session=null;
+let appData={goals:[],tasks:[],expenses:[],workRecords:[],interests:[],leisure:[]};
+let authMode='login';
+const CAT_COLORS={餐饮:'#ef4444',交通:'#f59e0b',购物:'#8b5cf6',娱乐:'#3b82f6',学习:'#10b981',其他:'#94a3b8'};
+const TAB_NAMES={dashboard:'总览仪表盘',study:'学习',work:'工作',life:'生活',play:'娱乐'};
+
+function today(){return new Date().toISOString().split('T')[0]}
+function fmtDate(d){const p=d.split('-');return parseInt(p[1])+'月'+parseInt(p[2])+'日'}
+function daysBetween(d1,d2){return Math.ceil((new Date(d2)-new Date(d1))/(86400000))}
+function addDays(d,n){const dt=new Date(d);dt.setDate(dt.getDate()+n);return dt.toISOString().split('T')[0]}
+function getMonday(d){const dt=new Date(d);const day=dt.getDay();const diff=day===0?6:day-1;dt.setDate(dt.getDate()-diff);return dt.toISOString().split('T')[0]}
+function $(id){return document.getElementById(id)}
+function qs(sel){return document.querySelector(sel)}
+function qsa(sel){return document.querySelectorAll(sel)}
+function showLoading(on){const el=$('loading');if(on)el.classList.remove('hidden');else el.classList.add('hidden')}
+
+function getHeaders(){
+  const h={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
+  if(session?.access_token)h['Authorization']='Bearer '+session.access_token;
+  return h;
+}
+async function sbFetch(path,options={}){
+  const method=options.method||'GET';
+  const opts={...options,headers:{...getHeaders(),...(options.headers||{})}};
+  if(method==='POST')opts.headers['Prefer']='return=representation';
+  let res=await fetch(SUPABASE_URL+path,opts);
+  if(res.status===401&&session?.refresh_token){
+    await refreshToken();
+    opts.headers={...getHeaders(),...(options.headers||{})};
+    if(method==='POST')opts.headers['Prefer']='return=representation';
+    res=await fetch(SUPABASE_URL+path,opts);
+  }
+  return res;
+}
+async function sbJson(res){
+  const text=await res.text();
+  if(!text)return null;
+  try{return JSON.parse(text)}catch(e){return null}
+}
+
+function setAuthMode(mode){
+  authMode=mode;
+  qsa('.auth-tab').forEach(t=>t.classList.toggle('active',t.dataset.mode===mode));
+  $('auth-btn-text').textContent=mode==='login'?'登录':'注册';
+}
+
+async function handleAuth(){
+  const email=$('auth-email').value.trim();
+  const password=$('auth-password').value;
+  const errEl=$('auth-error');
+  errEl.classList.remove('show');
+  errEl.style.background='';errEl.style.color='';
+  if(!email||!password){errEl.textContent='请填写邮箱和密码';errEl.classList.add('show');return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){errEl.textContent='邮箱格式不对';errEl.classList.add('show');return}
+  if(password.length<6){errEl.textContent='密码至少 6 位';errEl.classList.add('show');return}
+  const btn=$('auth-submit');btn.disabled=true;
+  try{
+    if(authMode==='register'){
+      const res=await fetch(SUPABASE_URL+'/auth/v1/signup',{
+        method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({email,password})
+      });
+      if(!res.ok){
+        const err=await res.json();
+        throw new Error(err.msg||err.message||err.error_description||'注册失败');
+      }
+      const data=await res.json();
+      if(data.session){
+        session=data.session;
+        localStorage.setItem('sb_session',JSON.stringify(session));
+        await onLoggedIn();
+      }else{
+        errEl.style.background='#ecfdf5';errEl.style.color='#065f46';
+        errEl.textContent='注册成功！请去邮箱点击确认链接后再登录。';errEl.classList.add('show');
+      }
+    }else{
+      const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{
+        method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({email,password})
+      });
+      if(!res.ok){
+        const err=await res.json();
+        throw new Error(err.msg||err.message||err.error_description||'登录失败，请检查邮箱密码或邮箱是否已验证');
+      }
+      const data=await res.json();
+      session=data;
+      localStorage.setItem('sb_session',JSON.stringify(session));
+      await onLoggedIn();
+    }
+  }catch(e){
+    errEl.textContent=e.message||'操作失败';
+    errEl.classList.add('show');
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+async function refreshToken(){
+  if(!session?.refresh_token)return;
+  const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:session.refresh_token})
+  });
+  if(res.ok){
+    const data=await res.json();
+    session=data;
+    localStorage.setItem('sb_session',JSON.stringify(session));
+  }
+}
+
+async function handleLogout(){
+  if(!confirm('确定退出登录？'))return;
+  await sbFetch('/auth/v1/logout',{method:'POST'});
+  session=null;
+  localStorage.removeItem('sb_session');
+  appData={goals:[],tasks:[],expenses:[],workRecords:[],interests:[],leisure:[]};
+  $('app-screen').classList.add('hidden');
+  $('fab').classList.add('hidden');
+  $('auth-screen').classList.remove('hidden');
+}
+
+async function onLoggedIn(){
+  $('auth-screen').classList.add('hidden');
+  $('app-screen').classList.remove('hidden');
+  $('fab').classList.remove('hidden');
+  const email=session.user?.email||'用户';
+  $('user-email').textContent=email;
+  $('mobile-user-email').textContent=email;
+  await loadAllData();
+  renderDashboard();
+}
+
+async function restoreSession(){
+  const saved=localStorage.getItem('sb_session');
+  if(!saved)return false;
+  try{
+    session=JSON.parse(saved);
+    const res=await sbFetch('/auth/v1/user',{method:'GET'});
+    if(res.ok){
+      const user=await res.json();
+      session.user=user;
+      await onLoggedIn();
+      return true;
+    }
+  }catch(e){}
+  localStorage.removeItem('sb_session');
+  session=null;
+  return false;
+}
+
+async function loadAllData(){
+  showLoading(true);
+  try{
+    const [goals,tasks,expenses,workRecords,interests,leisure]=await Promise.all([
+      fetchTable('goals'),fetchTable('tasks'),fetchTable('expenses'),
+      fetchTable('work_records'),fetchTable('interests'),fetchTable('leisure')
+    ]);
+    appData={goals:goals||[],tasks:tasks||[],expenses:expenses||[],workRecords:workRecords||[],interests:interests||[],leisure:leisure||[]};
+  }catch(e){
+    console.error('Load failed:',e);
+    showToast('数据加载失败：'+e.message);
+  }finally{
+    showLoading(false);
+  }
+}
+
+async function fetchTable(table){
+  const res=await sbFetch('/rest/v1/'+table+'?select=*&order=created_at.desc');
+  if(!res.ok)throw new Error('Failed to load '+table);
+  return await res.json();
+}
+
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2300);
+}
+
+function triggerConfetti(){
+  const canvas=$('confetti-canvas');canvas.classList.remove('hidden');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const particles=[];
+  const colors=['#7c3aed','#a855f7','#10b981','#f59e0b','#ef4444','#3b82f6','#ec4899','#14b8a6'];
+  for(let i=0;i<120;i++){
+    particles.push({x:Math.random()*canvas.width,y:-20-Math.random()*100,w:6+Math.random()*8,h:4+Math.random()*6,
+      color:colors[Math.floor(Math.random()*colors.length)],vx:(Math.random()-.5)*4,vy:2+Math.random()*6,rot:Math.random()*360,rv:(Math.random()-.5)*10});
+  }
+  let frame=0;
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);frame++;
+    for(let p of particles){
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    }
+    if(frame<120)requestAnimationFrame(animate);else{canvas.classList.add('hidden');ctx.clearRect(0,0,canvas.width,canvas.height)}
+  }
+  requestAnimationFrame(animate);
+}
+
+function makeProgressRing(percent,color,size=60){
+  const r=size/2-5;const circ=2*Math.PI*r;
+  const offset=circ-(percent/100)*circ;
+  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'">'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="#e2e8f0" stroke-width="5"/>'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-dasharray="'+circ+'" stroke-dashoffset="'+offset+'" stroke-linecap="round" transform="rotate(-90 '+size/2+' '+size/2+')"/>'+
+    '<text x="'+size/2+'" y="'+size/2+'" text-anchor="middle" dominant-baseline="central" font-size="'+(size/4.5)+'" font-weight="700" fill="#1e293b">'+percent+'%</text></svg>';
+}
+
+function getGoalCompleted(goal){return (goal.records||[]).reduce((s,r)=>s+(r.amount||0),0)}
+function getGoalRemaining(goal){return Math.max(0,goal.total-getGoalCompleted(goal))}
+function getGoalPercent(goal){return goal.total>0?Math.round(getGoalCompleted(goal)/goal.total*100):0}
+function getGoalOverdue(goal){
+  if(getGoalCompleted(goal)>=goal.total)return 0;
+  const d=daysBetween(goal.deadline,today());return d>0?d:0;
+}
+function getTodaySuggested(goal){
+  const rem=getGoalRemaining(goal);if(rem<=0)return 0;
+  const remainingDays=Math.max(1,daysBetween(today(),goal.deadline));
+  return Math.max(1,Math.ceil(rem/remainingDays));
+}
+function getContinuousDays(goal){
+  const records=goal.records||[];
+  if(records.length===0)return 0;
+  const dates=[...new Set(records.map(r=>r.date))].sort().reverse();
+  if(dates[0]!==today()&&dates[0]!==addDays(today(),-1))return 0;
+  let streak=0,expected=today();
+  const todayRecords=records.filter(r=>r.date===today());
+  if(todayRecords.length>0){streak=1;expected=addDays(today(),-1)}
+  for(let i=0;i<dates.length;i++){
+    if(dates[i]===expected){streak++;expected=addDays(expected,-1)}
+    else if(dates[i]===addDays(expected,-1)){
+      const missed=addDays(expected,1);const monday=getMonday(missed);
+      if(countRestDaysInWeek(goal,monday)===0){streak++;expected=addDays(expected,-2)}else break
+    }else break
+  }
+  return streak;
+}
+function countRestDaysInWeek(goal,monday){
+  const records=goal.records||[];let count=0;
+  for(let i=0;i<7;i++){
+    const d=addDays(monday,i);if(d>=today())break;
+    if(!records.some(r=>r.date===d))count++;
+  }
+  return count;
+}
+function isYesterdayRestDay(goal){
+  const records=goal.records||[];
+  const yesterday=addDays(today(),-1);
+  if(records.some(r=>r.date===yesterday))return false;
+  const monday=getMonday(yesterday);
+  let count=0;
+  for(let i=0;i<7;i++){
+    const d=addDays(monday,i);if(d>=yesterday)break;
+    if(!records.some(r=>r.date===d))count++;
+  }
+  return count===0;
+}
+function getPredictedEnd(goal){
+  const completed=getGoalCompleted(goal);if(completed>=goal.total)return null;
+  const rem=goal.total-completed;const records=goal.records||[];
+  const last7={};
+  for(let i=0;i<7;i++){
+    const d=addDays(today(),-i-1);
+    const dayRecords=records.filter(r=>r.date===d);
+    if(dayRecords.length>0)last7[d]=dayRecords.reduce((s,r)=>s+r.amount,0);
+  }
+  const amounts=Object.values(last7);if(amounts.length<3)return null;
+  const avg=amounts.reduce((s,v)=>s+v,0)/amounts.length;if(avg<=0)return null;
+  return addDays(today(),Math.ceil(rem/avg));
+}
+function getGoalStatus(goal){
+  const completed=getGoalCompleted(goal);
+  if(completed>=goal.total)return 'completed';
+  if(getGoalOverdue(goal)>0)return 'overdue';
+  const yesterday=addDays(today(),-1);
+  const hasYesterday=(goal.records||[]).some(r=>r.date===yesterday);
+  if(!hasYesterday&&(goal.records||[]).length>0){
+    return isYesterdayRestDay(goal)?'rest':'missed';
+  }
+  return 'active';
+}
+
+function renderGoalCard(goal){
+  const completed=getGoalCompleted(goal);const percent=getGoalPercent(goal);
+  const streak=getContinuousDays(goal);const overdue=getGoalOverdue(goal);
+  const status=getGoalStatus(goal);
+  const predicted=getPredictedEnd(goal);
+  const suggested=getTodaySuggested(goal);
+  let statusBadge='';
+  if(status==='completed')statusBadge='<span style="background:#d1fae5;color:#065f46;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600">已完成</span>';
+  else if(status==='overdue')statusBadge='<span class="overdue-tag">逾期 '+overdue+' 天</span>';
+  let predictedHTML='';
+  if(predicted&&status!=='completed'&&status!=='overdue'){
+    const diff=daysBetween(predicted,goal.deadline);
+    if(diff>=0)predictedHTML='<span style="color:var(--c-green)">预计 '+fmtDate(predicted)+' 完成（提前 '+diff+' 天）</span>';
+    else predictedHTML='<span style="color:var(--c-red)">预计 '+fmtDate(predicted)+' 完成（拖后 '+Math.abs(diff)+' 天）</span>';
+  }else if(!predicted&&status!=='completed')predictedHTML='<span style="color:var(--c-text3)">暂无推算</span>';
+  let preplanHTML='';
+  if(goal.obstacle||goal.solution){
+    preplanHTML='<div class="goal-preplan">';
+    if(goal.obstacle)preplanHTML+='<strong>障碍：</strong>'+goal.obstacle;
+    if(goal.solution)preplanHTML+=(goal.obstacle?'<br>':'')+'<strong>对策：</strong>'+goal.solution;
+    preplanHTML+='</div>';
+  }
+  const catLabel={study:'学习',work:'工作',life:'生活',play:'娱乐'}[goal.category]||'';
+  return '<div class="card goal-card'+(status==='completed'?' achieved':'')+'" style="border-left:4px solid '+goal.color+'">'+
+    '<div class="flex-between" style="margin-bottom:6px">'+
+      '<div class="goal-name">'+goal.name+statusBadge+'</div>'+
+      '<span style="font-size:12px;color:var(--c-text3)">'+catLabel+'</span>'+
+    '</div>'+
+    '<div class="goal-meta">'+
+      '<span>'+makeProgressRing(percent,goal.color,42)+'</span>'+
+      '<span>'+completed+' / '+goal.total+' '+goal.unit+'</span>'+
+      '<span>连续 '+streak+' 天</span>'+
+    '</div>'+
+    '<div class="progress-bar"><div class="progress-bar-fill" style="width:'+percent+'%;background:'+goal.color+'"></div></div>'+
+    '<div class="goal-meta" style="margin-bottom:4px">'+
+      '<span>今日建议 '+suggested+' '+goal.unit+'</span>'+predictedHTML+
+    '</div>'+
+    preplanHTML+
+    '<div class="goal-actions" style="margin-top:10px">'+
+      (status!=='completed'?'<button class="btn btn-success btn-sm" onclick="openCheckinModal(\''+goal.id+'\')">打卡</button>':'')+
+      '<button class="btn btn-outline btn-sm" onclick="editGoal(\''+goal.id+'\')">编辑</button>'+
+      '<button class="btn btn-outline btn-sm" style="color:var(--c-red)" onclick="deleteGoal(\''+goal.id+'\')">删除</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function renderTodayHandle(){
+  const container=$('today-handle');let html='';
+  const activeGoals=appData.goals.filter(g=>getGoalCompleted(g)<g.total);
+  const overdueGoals=activeGoals.filter(g=>getGoalOverdue(g)>0);
+  for(const g of overdueGoals){
+    const overdue=getGoalOverdue(g);const suggested=getTodaySuggested(g);
+    html+='<div class="alert-card alert-red">'+
+      '<div class="alert-text"><strong>逾期：</strong>'+g.name+' 已逾期 <strong>'+overdue+'</strong> 天，剩余 '+(g.total-getGoalCompleted(g))+' '+g.unit+'</div>'+
+      '<div class="alert-actions">'+
+        '<button class="btn btn-success btn-sm" onclick="openCheckinModal(\''+g.id+'\')">立即打卡</button>'+
+        '<button class="btn btn-outline btn-sm" onclick="editGoal(\''+g.id+'\')">调整计划</button>'+
+      '</div></div>';
+  }
+  const yesterday=addDays(today(),-1);
+  for(const g of activeGoals){
+    if(getGoalOverdue(g)>0)continue;
+    if((g.records||[]).length===0)continue;
+    const hasYesterday=(g.records||[]).some(r=>r.date===yesterday);
+    if(hasYesterday)continue;
+    const isRest=isYesterdayRestDay(g);const suggested=getTodaySuggested(g);
+    if(isRest){
+      html+='<div class="alert-card alert-amber">'+
+        '<div class="alert-text"><strong>休息日：</strong>'+g.name+' 昨日休息（本周首次），今日建议 '+suggested+' '+g.unit+'</div>'+
+        '<div class="alert-actions"><button class="btn btn-amber btn-sm" onclick="openCheckinModal(\''+g.id+'\')">今天打卡</button></div></div>';
+    }else{
+      html+='<div class="alert-card alert-red">'+
+        '<div class="alert-text"><strong>滚入今日：</strong>'+g.name+' 昨日漏打卡，今日建议 '+suggested+' '+g.unit+'</div>'+
+        '<div class="alert-actions">'+
+          '<button class="btn btn-success btn-sm" onclick="openCheckinModal(\''+g.id+'\')">立即打卡</button>'+
+          '<button class="btn btn-outline btn-sm" onclick="editGoal(\''+g.id+'\')">调整计划</button>'+
+        '</div></div>';
+    }
+  }
+  if(!html)html='<div class="alert-card alert-info"><div class="alert-text">一切正常，没有需要紧急处理的项目。</div></div>';
+  container.innerHTML=html;
+}
+
+function renderDashboard(){
+  renderTodayHandle();
+  const total=appData.goals.length;
+  const completed=appData.goals.filter(g=>getGoalCompleted(g)>=g.total).length;
+  const todayCheckins=appData.goals.reduce((s,g)=>s+(g.records||[]).filter(r=>r.date===today()).length,0);
+  const totalExpenses=appData.expenses.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+  $('dashboard-stats').innerHTML=
+    '<div class="stat-box"><div class="stat-value" style="color:var(--c-purple)">'+total+'</div><div class="stat-label">全部目标</div></div>'+
+    '<div class="stat-box"><div class="stat-value" style="color:var(--c-green)">'+completed+'</div><div class="stat-label">已完成</div></div>'+
+    '<div class="stat-box"><div class="stat-value" style="color:var(--c-blue)">'+todayCheckins+'</div><div class="stat-label">今日打卡</div></div>'+
+    '<div class="stat-box"><div class="stat-value" style="color:var(--c-red)">¥'+totalExpenses.toFixed(0)+'</div><div class="stat-label">累计开销</div></div>';
+  renderGoalsGrid('all-goals-grid','goals-empty',appData.goals);
+}
+function renderGoalsGrid(gridId,emptyId,goals){
+  const grid=$(gridId);const empty=emptyId?$(emptyId):null;
+  if(!grid)return;
+  if(goals.length===0){grid.innerHTML='';if(empty)empty.classList.remove('hidden');return}
+  if(empty)empty.classList.add('hidden');
+  grid.innerHTML=goals.map(g=>renderGoalCard(g)).join('');
+}
+
+function renderStudy(){
+  const sg=appData.goals.filter(g=>g.category==='study');
+  renderGoalsGrid('study-goals-grid','study-empty',sg);
+}
+
+function renderWork(){
+  const taskList=$('task-list');const taskEmpty=$('task-empty');
+  const sortedTasks=[...appData.tasks].sort((a,b)=>{
+    const pOrder={P0:0,P1:1,P2:2};const sOrder={doing:0,todo:1,done:2};
+    if(a.priority!==b.priority)return pOrder[a.priority]-pOrder[b.priority];
+    return sOrder[a.status]-sOrder[b.status];
+  });
+  if(sortedTasks.length===0){taskList.innerHTML='';taskEmpty.classList.remove('hidden')}
+  else{
+    taskEmpty.classList.add('hidden');
+    taskList.innerHTML=sortedTasks.map(t=>{
+      const doneClass=t.status==='done'?' done':'';
+      return '<div class="task-item'+doneClass+'">'+
+        '<span class="priority-tag priority-'+t.priority+'">'+t.priority+'</span>'+
+        '<span class="task-title">'+t.title+'</span>'+
+        (t.status!=='done'?'<button class="btn btn-xs btn-success" onclick="toggleTask(\''+t.id+'\')">完成</button>':'')+
+        '<button class="btn btn-xs btn-outline" style="color:var(--c-red)" onclick="deleteTask(\''+t.id+'\')">×</button>'+
+      '</div>';
+    }).join('');
+  }
+  const wrList=$('work-record-list');const wrEmpty=$('work-empty');
+  const sortedWR=[...appData.workRecords].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(sortedWR.length===0){wrList.innerHTML='';wrEmpty.classList.remove('hidden')}
+  else{
+    wrEmpty.classList.add('hidden');
+    wrList.innerHTML=sortedWR.map(wr=>'<div class="card" style="padding:12px 16px;margin-bottom:8px">'+
+      '<div class="flex-between" style="margin-bottom:4px">'+
+        '<span style="font-weight:600">'+fmtDate(wr.date)+'</span>'+
+        (wr.hours?'<span class="text-sm text-muted">'+wr.hours+' 小时</span>':'')+
+      '</div>'+
+      '<p style="font-size:14px;margin-bottom:4px">'+wr.content+'</p>'+
+      (wr.output?'<span class="text-sm" style="color:var(--c-green)">产出：'+wr.output+'</span>':'')+
+      '<button class="btn btn-xs btn-outline" style="float:right;color:var(--c-red);margin-top:-20px" onclick="deleteWorkRecord(\''+wr.id+'\')">×</button>'+
+    '</div>').join('');
+  }
+}
+
+function renderLife(){
+  renderExpenseChart();
+  renderExpenseTable();
+  const lg=appData.goals.filter(g=>g.category==='life');
+  renderGoalsGrid('life-goals-grid',null,lg);
+}
+function renderExpenseChart(){
+  const container=$('expense-chart');if(!container)return;
+  const byCategory={};
+  appData.expenses.forEach(e=>{byCategory[e.category]=(byCategory[e.category]||0)+parseFloat(e.amount||0)});
+  const entries=Object.entries(byCategory);
+  if(entries.length===0){container.innerHTML='<div class="text-muted text-sm">暂无数据</div>';return}
+  const total=entries.reduce((s,[,v])=>s+v,0);
+  const size=160;const cx=size/2;const cy=size/2;const r=70;
+  let html='<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'">';
+  let angle=-Math.PI/2;
+  for(const [cat,amt] of entries){
+    const slice=amt/total*Math.PI*2;
+    if(slice<0.001)continue;
+    const x1=cx+r*Math.cos(angle);const y1=cy+r*Math.sin(angle);
+    angle+=slice;
+    const x2=cx+r*Math.cos(angle);const y2=cy+r*Math.sin(angle);
+    const large=slice>Math.PI?1:0;
+    html+='<path d="M '+cx+' '+cy+' L '+x1+' '+y1+' A '+r+' '+r+' 0 '+large+' 1 '+x2+' '+y2+' Z" fill="'+(CAT_COLORS[cat]||'#94a3b8')+'"/>';
+  }
+  html+='</svg><div class="pie-legend">';
+  for(const [cat,amt] of entries){
+    const pct=Math.round(amt/total*100);
+    html+='<div class="pie-legend-item"><div class="pie-legend-dot" style="background:'+(CAT_COLORS[cat]||'#94a3b8')+'"></div>'+cat+' ¥'+amt.toFixed(0)+' ('+pct+'%)</div>';
+  }
+  html+='</div>';
+  container.innerHTML=html;
+}
+function renderExpenseTable(){
+  const tbody=document.querySelector('#expense-table tbody');
+  const empty=$('expense-empty');if(!tbody)return;
+  const sorted=[...appData.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(sorted.length===0){tbody.innerHTML='';empty.classList.remove('hidden');return}
+  empty.classList.add('hidden');
+  tbody.innerHTML=sorted.map(e=>'<tr>'+
+    '<td>'+fmtDate(e.date)+'</td><td class="expense-amount-out">-¥'+parseFloat(e.amount).toFixed(2)+'</td>'+
+    '<td><span class="expense-cat-tag">'+e.category+'</span></td>'+
+    '<td>'+(e.note||'')+'</td>'+
+    '<td><button class="btn btn-xs btn-outline" style="color:var(--c-red)" onclick="deleteExpense(\''+e.id+'\')">×</button></td>'+
+  '</tr>').join('');
+}
+
+function renderPlay(){
+  const intList=$('interest-list');const intEmpty=$('interest-empty');
+  if(appData.interests.length===0){intList.innerHTML='';intEmpty.classList.remove('hidden')}
+  else{
+    intEmpty.classList.add('hidden');
+    intList.innerHTML=appData.interests.map(it=>{
+      const typeLabel={book:'书',movie:'电影',game:'游戏'}[it.type]||it.type;
+      const statusLabel={want:'想看',doing:'在看',done:'看完'}[it.status]||it.status;
+      return '<div class="interest-card">'+
+        '<span class="interest-type type-'+it.type+'">'+typeLabel+'</span>'+
+        '<span style="flex:1;font-size:14px">'+it.title+'</span>'+
+        (it.rating>0?'<span class="stars">'+'★'.repeat(it.rating)+'☆'.repeat(5-it.rating)+'</span>':'')+
+        '<span class="interest-status status-'+it.status+'">'+statusLabel+'</span>'+
+        '<button class="btn btn-xs btn-outline" style="color:var(--c-red)" onclick="deleteInterest(\''+it.id+'\')">×</button>'+
+      '</div>';
+    }).join('');
+  }
+  const leiList=$('leisure-list');const leiEmpty=$('leisure-empty');
+  const sortedLei=[...appData.leisure].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(sortedLei.length===0){leiList.innerHTML='';leiEmpty.classList.remove('hidden')}
+  else{
+    leiEmpty.classList.add('hidden');
+    leiList.innerHTML=sortedLei.map(l=>'<div class="card" style="padding:12px 16px;margin-bottom:8px">'+
+      '<div class="flex-between" style="margin-bottom:4px">'+
+        '<span style="font-weight:600">'+fmtDate(l.date)+'</span>'+
+        '<span style="font-size:12px">恢复评分：'+('★'.repeat(l.recovery_score))+'☆'.repeat(5-l.recovery_score)+'</span>'+
+      '</div>'+
+      '<p style="font-size:14px">'+l.content+'</p>'+
+      (l.feeling?'<p class="text-sm text-muted">'+l.feeling+'</p>':'')+
+      '<button class="btn btn-xs btn-outline" style="float:right;color:var(--c-red);margin-top:-16px" onclick="deleteLeisure(\''+l.id+'\')">×</button>'+
+    '</div>').join('');
+  }
+}
+
+function switchTab(tabName){
+  qsa('.tab-panel').forEach(p=>p.classList.remove('active'));
+  const panel=$('tab-'+tabName);if(panel)panel.classList.add('active');
+  qsa('.sidebar-nav-item').forEach(b=>b.classList.remove('active'));
+  const sideBtn=qs('.sidebar-nav-item[data-tab="'+tabName+'"]');if(sideBtn)sideBtn.classList.add('active');
+  qsa('.tablet-nav button').forEach(b=>b.classList.remove('active'));
+  const tabBtn=qs('.tablet-nav button[data-tab="'+tabName+'"]');if(tabBtn)tabBtn.classList.add('active');
+  qsa('.mobile-nav-btn').forEach(b=>b.classList.remove('active'));
+  const mobBtn=qs('.mobile-nav-btn[data-tab="'+tabName+'"]');if(mobBtn)mobBtn.classList.add('active');
+  $('topbar-title').textContent=TAB_NAMES[tabName]||tabName;
+  if(tabName==='dashboard')renderDashboard();
+  else if(tabName==='study')renderStudy();
+  else if(tabName==='work')renderWork();
+  else if(tabName==='life')renderLife();
+  else if(tabName==='play')renderPlay();
+}
+
+function openGoalModal(category){
+  $('goal-modal-title').textContent='新建目标';$('goal-edit-id').value='';
+  $('goal-name').value='';$('goal-unit').value='';$('goal-total').value='';
+  $('goal-deadline').value=addDays(today(),90);$('goal-color').value='#7c3aed';
+  $('goal-obstacle').value='';$('goal-solution').value='';
+  $('goal-category').value=category||'study';
+  $('goal-modal').classList.remove('hidden');
+}
+function editGoal(id){
+  const goal=appData.goals.find(g=>g.id===id);if(!goal)return;
+  $('goal-modal-title').textContent='编辑目标';$('goal-edit-id').value=id;
+  $('goal-name').value=goal.name;$('goal-unit').value=goal.unit;$('goal-total').value=goal.total;
+  $('goal-deadline').value=goal.deadline;$('goal-color').value=goal.color;
+  $('goal-obstacle').value=goal.obstacle||'';$('goal-solution').value=goal.solution||'';
+  $('goal-category').value=goal.category;
+  $('goal-modal').classList.remove('hidden');
+}
+function closeGoalModal(){$('goal-modal').classList.add('hidden')}
+async function saveGoal(){
+  const name=$('goal-name').value.trim();const unit=$('goal-unit').value.trim();
+  const total=parseInt($('goal-total').value);const deadline=$('goal-deadline').value;
+  const color=$('goal-color').value;const category=$('goal-category').value;
+  const obstacle=$('goal-obstacle').value.trim();const solution=$('goal-solution').value.trim();
+  const editId=$('goal-edit-id').value;
+  if(!name||!unit||!total||!deadline){showToast('请填写必填字段');return}
+  if(total<1){showToast('总量至少为 1');return}
+  const payload={user_id:session.user.id,name,unit,total,deadline,color,category,obstacle,solution};
+  try{
+    if(editId){
+      const res=await sbFetch('/rest/v1/goals?id=eq.'+editId,{method:'PATCH',body:JSON.stringify(payload)});
+      if(!res.ok)throw new Error('更新失败');
+      const idx=appData.goals.findIndex(g=>g.id===editId);
+      if(idx>=0)appData.goals[idx]={...appData.goals[idx],...payload};
+    }else{
+      const res=await sbFetch('/rest/v1/goals',{method:'POST',body:JSON.stringify(payload)});
+      if(!res.ok){const err=await res.json();throw new Error(err.message||'创建失败')}
+      const created=await sbJson(res);
+      appData.goals.push(created[0]||created);
+    }
+    closeGoalModal();refreshAll();showToast(editId?'目标已更新':'目标已创建');
+  }catch(e){showToast(e.message)}
+}
+async function deleteGoal(id){
+  if(!confirm('确定删除这个目标及其所有打卡记录？'))return;
+  try{
+    const res=await sbFetch('/rest/v1/goals?id=eq.'+id,{method:'DELETE'});
+    if(!res.ok)throw new Error('删除失败');
+    appData.goals=appData.goals.filter(g=>g.id!==id);
+    refreshAll();showToast('目标已删除');
+  }catch(e){showToast(e.message)}
+}
+
+function openCheckinModal(goalId,preDate){
+  const goal=appData.goals.find(g=>g.id===goalId);if(!goal)return;
+  $('checkin-goal-name').textContent=goal.name;
+  $('checkin-amount').value=getTodaySuggested(goal);$('checkin-minutes').value='';
+  $('checkin-date').value=preDate||today();
+  $('checkin-supplement').checked=!!preDate&&preDate!==today();
+  $('checkin-modal').classList.remove('hidden');
+  $('checkin-modal').setAttribute('data-goal-id',goalId);
+}
+function closeCheckinModal(){$('checkin-modal').classList.add('hidden')}
+async function doCheckin(){
+  const goalId=$('checkin-modal').getAttribute('data-goal-id');
+  const goal=appData.goals.find(g=>g.id===goalId);if(!goal)return;
+  const amount=parseInt($('checkin-amount').value);
+  const minutes=parseInt($('checkin-minutes').value)||0;
+  const date=$('checkin-date').value;
+  const isSupplement=$('checkin-supplement').checked||date!==today();
+  if(!amount||amount<1){showToast('请填写完成数量');return}
+  if(!date){showToast('请选择日期');return}
+  const dayDiff=daysBetween(date,today());
+  if(dayDiff>6||dayDiff<0){showToast('只能补记最近 6 天');return}
+  const records=[...(goal.records||[]),{date,amount,minutes:minutes||0,isSupplement}];
+  records.sort((a,b)=>b.date.localeCompare(a.date));
+  try{
+    const res=await sbFetch('/rest/v1/goals?id=eq.'+goalId,{method:'PATCH',body:JSON.stringify({records})});
+    if(!res.ok){const err=await res.json();throw new Error(err.message||'打卡失败')}
+    goal.records=records;
+    closeCheckinModal();refreshAll();
+    if(getGoalCompleted(goal)>=goal.total)triggerConfetti();
+    showToast('打卡成功！'+(isSupplement?'（补记）':''));
+  }catch(e){showToast(e.message)}
+}
+
+function openTaskModal(){
+  $('task-modal-title').textContent='新建任务';$('task-edit-id').value='';
+  $('task-title').value='';$('task-priority').value='P1';
+  $('task-modal').classList.remove('hidden');
+}
+function closeTaskModal(){$('task-modal').classList.add('hidden')}
+async function saveTask(){
+  const title=$('task-title').value.trim();const priority=$('task-priority').value;
+  if(!title){showToast('请填写任务名称');return}
+  try{
+    const res=await sbFetch('/rest/v1/tasks',{method:'POST',body:JSON.stringify({user_id:session.user.id,title,priority,status:'todo'})});
+    if(!res.ok){const err=await res.json();throw new Error(err.message||'创建失败')}
+    const created=await sbJson(res);
+    appData.tasks.push(created[0]||created);
+    closeTaskModal();renderWork();showToast('任务已创建');
+  }catch(e){showToast(e.message)}
+}
+async function toggleTask(id){
+  const task=appData.tasks.find(t=>t.id===id);if(!task)return;
+  try{
+    const res=await sbFetch('/rest/v1/tasks?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'done',completed_at:new Date().toISOString()})});
+    if(!res.ok)throw new Error('更新失败');
+    task.status='done';task.completed_at=new Date().toISOString();renderWork();
+  }catch(e){showToast(e.message)}
+}
+async function deleteTask(id){
+  if(!confirm('删除该任务？'))return;
+  try{
+    const res=await sbFetch('/rest/v1/tasks?id=eq.'+id,{method:'DELETE'});
+    if(!res.ok)throw new Error('删除失败');
+    appData.tasks=appData.tasks.filter(t=>t.id!==id);renderWork();
+  }catch(e){showToast(e.message)}
+}
+
+function openWorkRecordModal(){
+  $('wr-date').value=today();$('wr-content').value='';$('wr-hours').value='';$('wr-output').value='';
+  $('work-record-modal').classList.remove('hidden');
+}
+function closeWorkRecordModal(){$('work-record-modal').classList.add('hidden')}
+async function saveWorkRecord(){
+  const date=$('wr-date').value;const content=$('wr-content').value.trim();
+  const hours=parseFloat($('wr-hours').value)||0;const output=$('wr-output').value.trim();
+  if(!date||!content){showToast('请填写日期和内容');return}
+  try{
+    const res=await sbFetch('/rest/v1/work_records',{method:'POST',body:JSON.stringify({user_id:session.user.id,date,content,hours,output})});
+    if(!res.ok){const err=await res.json();throw new Error(err.message||'保存失败')}
+    const created=await sbJson(res);
+    appData.workRecords.push(created[0]||created);
+    closeWorkRecordModal();renderWork();showToast('工作记录已保存');
+  }catch(e){showToast(e.message)}
+}
+async function deleteWorkRecord(id){
+  try{
+    await sbFetch('/rest/v1/work_records?id=eq.'+id,{method:'DELETE'});
+    appData.workRecords=appData.workRecords.filter(w=>w.id!==id);renderWork();
+  }catch(e){showToast(e.message)}
+}
+
+function openExpenseModal(){
+  $('exp-date').value=today();$('exp-amount').value='';$('exp-category').value='餐饮';$('exp-note').value='';
+  $('expense-modal').classList.remove('hidden');
+}
+function closeExpenseModal(){$('expense-modal').classList.add('hidden')}
+async function saveExpense(){
+  const date=$('exp-date').value;const amount=parseFloat($('exp-amount').value);
+  const category=$('exp-category').value;const note=$('exp-note').value.trim();
+  if(!date||!amount||amount<=0){showToast('请填写日期和金额');return}
+  try{
+    const res=await sbFetch('/rest/v1/expenses',{method:'POST',body:JSON.stringify({user_id:session.user.id,date,amount,category,note})});
+    if(!res.ok){const err=await res.json();throw new Error(err.message||'保存失败')}
+    const created=await sbJson(res);
+    appData.expenses.push(created[0]||created);
+    closeExpenseModal();renderLife();showToast('开销已记录');
+  }catch(e){showToast(e.message)}
+}
+async function deleteExpense(id){
+  try{
+    await sbFetch('/rest/v1/expenses?id=eq.'+id,{method:'DELETE'});
+    appData.expenses=appData.expenses.filter(e=>e.id!==id);renderLife();
+  }catch(e){showToast(e.message)}
+}
+function exportExpensesCSV(){
+  let csv='日期,金额,分类,备注\n';
+  appData.expenses.forEach(e=>{csv+='"'+(e.date||'')+'",'+e.amount+',"'+(e.category||'')+'","'+(e.note||'')+'"\n'});
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='开销记录_'+today()+'.csv';a.click();showToast('CSV 已导出');
+}
+
+function openInterestModal(){
+  $('int-title').value='';$('int-type').value='book';$('int-status').value='want';
+  $('int-rating').value='0';$('int-note').value='';
+  $('interest-modal').classList.remove('hidden');
+}
+function closeInterestModal(){$('interest-modal').classList.add('hidden')}
+async function saveInterest(){
+  const title=$('int-title').value.trim();const type=$('int-type').value;
+  const status=$('int-status').value;const rating=parseInt($('int-rating').value);const note=$('int-note').value.trim();
+  if(!title){showToast('请填写名称');return}
+  try{
+    const res=await sbFetch('/rest/v1/interests',{method:'POST',body:JSON.stringify({user_id:session.user.id,title,type,status,rating,note})});
+    if(!res.ok){const err=await res.json();throw new Error(err.message||'保存失败')}
+    const created=await sbJson(res);
+    appData.interests.push(created[0]||created);
+    appData.interests.sort((a,b)=>{const order={want:0,doing:1,done:2};return order[a.status]-order[b.status]});
+    closeInterestModal();renderPlay();showToast('兴趣已添加');
+  }catch(e){showToast(e.message)}
+}
+async function deleteInterest(id){
+  try{
+    await sbFetch('/rest/v1/interests?id=eq.'+id,{method:'DELETE'});
+    appData.interests=appData.interests.filter(i=>i.id!==id);renderPlay();
+  }catch(e){showToast(e.message)}
+}
+
+function openLeisureModal(){
+  $('lei-date').value=today();$('lei-content').value='';$('lei-feeling').value='';$('lei-score').value='3';
+  $('leisure-modal').classList.remove('hidden');
+}
+function closeLeisureModal(){$('leisure-modal').classList.add('hidden')}
+async function saveLeisure(){
+  const date=$('lei-date').value;const content=$('lei-content').value.trim();
+  const feeling=$('lei-feeling').value.trim();const recoveryScore=parseInt($('lei-score').value);
+  if(!date||!content){showToast('请填写日期和内容');return}
+  try{
+    const res=await sbFetch('/rest/v1/leisure',{method:'POST',body:JSON.stringify({user_id:session.user.id,date,content,feeling,recovery_score:recoveryScore})});
+    if(!res.ok){const err=await res.json();throw new Error(err.message||'保存失败')}
+    const created=await sbJson(res);
+    appData.leisure.push(created[0]||created);
+    appData.leisure.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    closeLeisureModal();renderPlay();showToast('休闲记录已保存');
+  }catch(e){showToast(e.message)}
+}
+async function deleteLeisure(id){
+  try{
+    await sbFetch('/rest/v1/leisure?id=eq.'+id,{method:'DELETE'});
+    appData.leisure=appData.leisure.filter(l=>l.id!==id);renderPlay();
+  }catch(e){showToast(e.message)}
+}
+
+function exportAll(){
+  const json=JSON.stringify(appData,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='个人系统备份_'+today()+'.json';a.click();showToast('JSON 备份已导出');
+}
+
+function refreshAll(){
+  const activeTab=document.querySelector('.tab-panel.active');
+  if(!activeTab)return;
+  const tabId=activeTab.id.replace('tab-','');
+  switchTab(tabId);
+}
+
+document.addEventListener('DOMContentLoaded',async function(){
+  qsa('.auth-tab').forEach(t=>t.addEventListener('click',function(){setAuthMode(this.dataset.mode)}));
+  qsa('.sidebar-nav-item').forEach(btn=>btn.addEventListener('click',function(){switchTab(this.dataset.tab)}));
+  qsa('.tablet-nav button').forEach(btn=>btn.addEventListener('click',function(){switchTab(this.dataset.tab)}));
+  qsa('.mobile-nav-btn').forEach(btn=>btn.addEventListener('click',function(){switchTab(this.dataset.tab)}));
+  qsa('.modal-overlay').forEach(overlay=>{
+    overlay.addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden')});
+  });
+  $('fab').addEventListener('click',function(){
+    const activeTab=document.querySelector('.tab-panel.active');
+    const tabId=activeTab?activeTab.id.replace('tab-',''):'dashboard';
+    const catMap={dashboard:'study',study:'study',work:'work',life:'life',play:'play'};
+    openGoalModal(catMap[tabId]||'study');
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){qsa('.modal-overlay').forEach(o=>o.classList.add('hidden'))}
+    if(e.key==='Enter'&&!$('auth-screen').classList.contains('hidden')){handleAuth()}
+  });
+  window.addEventListener('resize',function(){
+    const canvas=$('confetti-canvas');
+    if(!canvas.classList.contains('hidden')){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+  });
+  const restored=await restoreSession();
+  if(!restored){$('auth-screen').classList.remove('hidden')}
+});
+
+console.log('%c个人系统平台 · 云端版','color:#7c3aed;font-size:14px;font-weight:bold');
+console.log('Supabase:',SUPABASE_URL);
+</script>
+</body>
+</html>
